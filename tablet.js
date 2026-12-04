@@ -95,13 +95,19 @@
   $('vazgec').onclick = kapat;
   $('perde').onclick = function (e) { if (e.target === $('perde')) kapat(); };
 
+  $('goster').onchange = function () { $('sifre').type = this.checked ? 'text' : 'password'; };
   $('giris').onsubmit = async function (e) {
     e.preventDefault();
     try {
       var r = await istek('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + AYAR.apiKey, {
         method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({email: AYAR.eposta, password: $('sifre').value, returnSecureToken: true})});
-      if (!r.ok) { mesaj('Bağlanamadı. Şifreyi kontrol edin.', 'hata'); return; }
+      if (!r.ok) {
+        var neden = (await r.json()).error.message;
+        mesaj(/^INVALID/.test(neden) ? 'Şifre yanlış. "Şifreyi göster" ile kontrol edin.' :
+              /^TOO_MANY/.test(neden) ? 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.' : 'Bağlanamadı: ' + neden, 'hata');
+        return;
+      }
       yaz('yenileme', (await r.json()).refreshToken); $('sifre').value = '';
       await esitle(true);
     } catch (hata) { mesaj('İnternet bağlantısı yok.', 'hata'); }

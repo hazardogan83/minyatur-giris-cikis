@@ -39,6 +39,7 @@ button:focus-visible{outline:3px solid #9db4d3}
 #giris{display:grid;gap:12px;max-width:420px;margin:30px auto;padding:22px;background:#fff;border:2px solid var(--border);border-radius:16px;font-size:18px}
 #giris[hidden]{display:none}
 #giris input{width:100%;min-height:50px;margin-top:6px;padding:8px 12px;border:2px solid var(--border);border-radius:10px;font:inherit}
+#giris #goster{width:24px;min-height:24px;margin:0 6px 0 0;vertical-align:middle}
 #giris button{min-height:54px;border:0;border-radius:12px;background:var(--navy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 </style>
 </head>
@@ -51,7 +52,8 @@ button:focus-visible{outline:3px solid #9db4d3}
 <main>
   <form id="giris" hidden>
     <b>Tablet kurulumu (bir kez)</b>
-    <label>Tablet hesabının şifresi<input id="sifre" type="password" autocomplete="current-password" required></label>
+    <label>Tablet hesabının şifresi<input id="sifre" type="password" autocomplete="current-password" autocapitalize="none" required></label>
+    <label><input id="goster" type="checkbox"> Şifreyi göster</label>
     <button>Tableti bağla</button>
   </form>
   <p class="bilgi">Adınıza dokunun, PIN'inizi girin, <b>Geldim</b> veya <b>Çıktım</b>'a basın. Tablet çalışmıyorsa kâğıt çizelgeye (K-FRM 55) imza atın.</p>
