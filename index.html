@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Giriş-Çıkış</title>
+<style>
+:root{--navy:#1F3A5F;--text:#1d2733;--muted:#5b6675;--ok:#1e7a3c;--ok-bg:#e3f5e9;--err:#b42318;--err-bg:#fdecea;--warn:#8a5a00;--warn-bg:#fff4d6;--border:#cfd6df}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:#f4f6f9}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:var(--navy);color:#fff;flex-wrap:wrap}
+header h1{margin:0;font-size:22px}
+#saat{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+#baglanti{padding:6px 12px;border-radius:999px;font-size:15px;font-weight:700;background:var(--ok-bg);color:var(--ok)}
+#baglanti.yok{background:var(--warn-bg);color:var(--warn)}
+main{padding:18px}
+.bilgi{font-size:17px;color:var(--muted);margin:0 0 14px}
+.kisiler{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.kisi{min-height:92px;padding:14px;border:2px solid var(--border);border-radius:14px;background:#fff;font:inherit;font-size:20px;font-weight:700;color:var(--navy);text-align:left;cursor:pointer}
+.kisi small{display:block;margin-top:6px;font-size:14px;font-weight:400;color:var(--muted)}
+.kisi:focus-visible,.kisi:hover{border-color:var(--navy);outline:3px solid #9db4d3}
+#perde{position:fixed;inset:0;background:rgba(15,25,40,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#perde.acik{display:flex}
+.pencere{background:#fff;border-radius:16px;padding:22px;width:min(440px,100%)}
+.pencere h2{margin:0 0 4px;font-size:24px}
+#pinGoster{height:54px;margin:14px 0;border:2px solid var(--border);border-radius:10px;font-size:32px;letter-spacing:12px;text-align:center;line-height:50px}
+.tus{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tus button,.eylem button{min-height:62px;border-radius:12px;border:2px solid var(--border);background:#fff;font:inherit;font-size:26px;font-weight:700;cursor:pointer}
+.eylem{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.eylem .giris{background:var(--ok);border-color:var(--ok);color:#fff;font-size:22px}
+.eylem .cikis{background:var(--navy);border-color:var(--navy);color:#fff;font-size:22px}
+.eylem .vazgec{grid-column:1/-1;font-size:18px;min-height:50px}
+button:focus-visible{outline:3px solid #9db4d3}
+#mesaj{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);min-width:min(560px,92vw);padding:18px 22px;border-radius:14px;font-size:22px;font-weight:700;text-align:center;display:none}
+#mesaj.ok{display:block;background:var(--ok-bg);color:var(--ok)}
+#mesaj.hata{display:block;background:var(--err-bg);color:var(--err)}
+#mesaj.bekle{display:block;background:var(--warn-bg);color:var(--warn)}
+#giris{display:grid;gap:12px;max-width:420px;margin:30px auto;padding:22px;background:#fff;border:2px solid var(--border);border-radius:16px;font-size:18px}
+#giris[hidden]{display:none}
+#giris input{width:100%;min-height:50px;margin-top:6px;padding:8px 12px;border:2px solid var(--border);border-radius:10px;font:inherit}
+#giris button{min-height:54px;border:0;border-radius:12px;background:var(--navy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>Personel Giriş-Çıkış</h1>
+  <div id="saat" aria-live="off">--:--</div>
+  <div id="baglanti" role="status"></div>
+</header>
+<main>
+  <form id="giris" hidden>
+    <b>Tablet kurulumu (bir kez)</b>
+    <label>Tablet hesabının şifresi<input id="sifre" type="password" autocomplete="current-password" required></label>
+    <button>Tableti bağla</button>
+  </form>
+  <p class="bilgi">Adınıza dokunun, PIN'inizi girin, <b>Geldim</b> veya <b>Çıktım</b>'a basın. Tablet çalışmıyorsa kâğıt çizelgeye (K-FRM 55) imza atın.</p>
+  <div class="kisiler" id="kisiler"></div>
+</main>
+
+<div id="perde" role="dialog" aria-modal="true" aria-labelledby="pAd">
+  <div class="pencere">
+    <h2 id="pAd"></h2>
+    <div class="bilgi" style="margin:0">PIN girin</div>
+    <div id="pinGoster" aria-live="polite"></div>
+    <div class="tus">
+      <button type="button" data-tus="1">1</button>
+      <button type="button" data-tus="2">2</button>
+      <button type="button" data-tus="3">3</button>
+      <button type="button" data-tus="4">4</button>
+      <button type="button" data-tus="5">5</button>
+      <button type="button" data-tus="6">6</button>
+      <button type="button" data-tus="7">7</button>
+      <button type="button" data-tus="8">8</button>
+      <button type="button" data-tus="9">9</button>
+      <button type="button" data-tus="sil" aria-label="Son rakamı sil">⌫</button>
+      <button type="button" data-tus="0">0</button>
+      <button type="button" data-tus="temizle" aria-label="PIN'i temizle">C</button>
+    </div>
+    <div class="eylem">
+      <button type="button" class="giris" data-tur="giris">Geldim</button>
+      <button type="button" class="cikis" data-tur="cikis">Çıktım</button>
+      <button type="button" class="vazgec" id="vazgec">Vazgeç</button>
+    </div>
+  </div>
+</div>
+<div id="mesaj" role="alert"></div>
+<script src="ayar.js"></script>
+<script src="tablet.js"></script>
+</body>
+</html>
