@@ -25,9 +25,7 @@ main{padding:18px}
 #perde.acik{display:flex}
 .pencere{background:#fff;border-radius:16px;padding:22px;width:min(440px,100%)}
 .pencere h2{margin:0 0 4px;font-size:24px}
-#pinGoster{height:54px;margin:14px 0;border:2px solid var(--border);border-radius:10px;font-size:32px;letter-spacing:12px;text-align:center;line-height:50px}
-.tus{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.tus button,.eylem button{min-height:62px;border-radius:12px;border:2px solid var(--border);background:#fff;font:inherit;font-size:26px;font-weight:700;cursor:pointer}
+.eylem button{min-height:62px;border-radius:12px;border:2px solid var(--border);background:#fff;font:inherit;font-size:26px;font-weight:700;cursor:pointer}
 .eylem{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .eylem .giris{background:var(--ok);border-color:var(--ok);color:#fff;font-size:22px}
 .eylem .cikis{background:var(--navy);border-color:var(--navy);color:#fff;font-size:22px}
@@ -57,29 +55,13 @@ button:focus-visible{outline:3px solid #9db4d3}
     <label><input id="goster" type="checkbox"> Şifreyi göster</label>
     <button>Tableti bağla</button>
   </form>
-  <p class="bilgi">Adınıza dokunun, PIN'inizi girin, <b>Geldim</b> veya <b>Çıktım</b>'a basın. Tablet çalışmıyorsa kâğıt çizelgeye (K-FRM 55) imza atın.</p>
+  <p class="bilgi">Adınıza dokunun, <b>Geldim</b> veya <b>Çıktım</b>'a basın. Tablet çalışmıyorsa kâğıt çizelgeye (K-FRM 55) imza atın.</p>
   <div class="kisiler" id="kisiler"></div>
 </main>
 
 <div id="perde" role="dialog" aria-modal="true" aria-labelledby="pAd">
   <div class="pencere">
     <h2 id="pAd"></h2>
-    <div class="bilgi" style="margin:0">PIN girin</div>
-    <div id="pinGoster" aria-live="polite"></div>
-    <div class="tus">
-      <button type="button" data-tus="1">1</button>
-      <button type="button" data-tus="2">2</button>
-      <button type="button" data-tus="3">3</button>
-      <button type="button" data-tus="4">4</button>
-      <button type="button" data-tus="5">5</button>
-      <button type="button" data-tus="6">6</button>
-      <button type="button" data-tus="7">7</button>
-      <button type="button" data-tus="8">8</button>
-      <button type="button" data-tus="9">9</button>
-      <button type="button" data-tus="sil" aria-label="Son rakamı sil">⌫</button>
-      <button type="button" data-tus="0">0</button>
-      <button type="button" data-tus="temizle" aria-label="PIN'i temizle">C</button>
-    </div>
     <div class="eylem">
       <button type="button" class="giris" data-tur="giris">Geldim</button>
       <button type="button" class="cikis" data-tur="cikis">Çıktım</button>

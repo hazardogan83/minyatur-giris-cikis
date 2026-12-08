@@ -1,8 +1,8 @@
-// Kayıt önce tablete (PIN şifreli) yazılır, sonra buluta gider; ERP açılınca buluttan alır (core/giris_cikis_bulut.py).
+// Kayıt önce tablete yazılır, sonra buluta gider; ERP açılınca buluttan alır (core/giris_cikis_bulut.py).
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var BELGELER = 'https://firestore.googleapis.com/v1/projects/' + AYAR.projectId + '/databases/(default)/documents/';
-  var secili = null, pin = '', mesajZaman = null, jeton = null, gonderiliyor = false, bagli = true;
+  var secili = null, mesajZaman = null, jeton = null, gonderiliyor = false, bagli = true;
 
   function oku(k, yok) { try { return JSON.parse(localStorage.getItem(k)) || yok; } catch (e) { return yok; } }
   function yaz(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
@@ -44,7 +44,7 @@
     $('kisiler').replaceChildren.apply($('kisiler'), oku('liste', {kisiler: []}).kisiler.map(function (k) {
       var b = document.createElement('button'), s = document.createElement('small');
       b.type = 'button'; b.className = 'kisi'; b.textContent = k.ad; s.textContent = k.bolum; b.append(s);
-      b.onclick = function () { secili = k; pinYaz(''); $('pAd').textContent = k.ad; $('perde').classList.add('acik'); };
+      b.onclick = function () { secili = k; $('pAd').textContent = k.ad; $('perde').classList.add('acik'); };
       return b;
     }));
   }
@@ -54,7 +54,7 @@
       var r = await istek(BELGELER + 'giris_cikis_kayit?documentId=' + k.id, {
         method: 'POST', headers: {Authorization: 'Bearer ' + await jetonAl(), 'Content-Type': 'application/json'},
         body: JSON.stringify({fields: {personel_id: {stringValue: String(k.personel_id)}, tur: {stringValue: k.tur},
-                                       zaman: {stringValue: k.zaman}, pin: {stringValue: k.pin}}})});
+                                       zaman: {stringValue: k.zaman}}})});
       if (!r.ok && r.status !== 409) throw new Error('kayıt ' + r.status);  // 409: önceki denemede ulaşmış
       yaz('kuyruk', kuyruk().filter(function (x) { return x.id !== k.id; }));
     }
@@ -66,31 +66,19 @@
     gonderiliyor = false; durumGoster();
   }
 
-  async function sifrele(metin) {
-    var ham = Uint8Array.from(atob(oku('liste').anahtar), function (c) { return c.charCodeAt(0); });
-    var a = await crypto.subtle.importKey('spki', ham, {name: 'RSA-OAEP', hash: 'SHA-256'}, false, ['encrypt']);
-    var s = await crypto.subtle.encrypt({name: 'RSA-OAEP'}, a, new TextEncoder().encode(metin));
-    return btoa(String.fromCharCode.apply(null, new Uint8Array(s)));
-  }
-  async function kaydet(tur) {
-    if (!secili || (pin.length !== 4 && pin.length !== 6)) { mesaj('PIN 4 veya 6 haneli olmalı.', 'hata'); return; }
-    var kisi = secili, girilen = pin, an = new Date(), id = crypto.randomUUID();
+  function kaydet(tur) {
+    if (!secili) return;
+    var kisi = secili, an = new Date();
     kapat();
     try {
-      var kayit = {id: id, personel_id: kisi.id, tur: tur, zaman: an.toISOString(), pin: await sifrele(id + '|' + girilen)};
-      yaz('kuyruk', kuyruk().concat(kayit));
+      yaz('kuyruk', kuyruk().concat({id: crypto.randomUUID(), personel_id: kisi.id, tur: tur, zaman: an.toISOString()}));
     } catch (e) { mesaj('Kaydedilemedi. Kâğıt çizelgeye imza atın.', 'hata'); return; }
     mesaj((tur === 'giris' ? 'Hoş geldiniz, ' : 'İyi akşamlar, ') + kisi.ad + ' · ' +
           an.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'}), 'ok');
     durumGoster(); esitle();
   }
 
-  function pinYaz(p) { pin = p; $('pinGoster').textContent = '•'.repeat(p.length); }
-  function kapat() { $('perde').classList.remove('acik'); secili = null; pinYaz(''); }
-  document.querySelectorAll('[data-tus]').forEach(function (b) { b.onclick = function () {
-    var t = b.dataset.tus;
-    pinYaz(t === 'sil' ? pin.slice(0, -1) : t === 'temizle' ? '' : (pin + t).slice(0, 6));
-  }; });
+  function kapat() { $('perde').classList.remove('acik'); secili = null; }
   document.querySelectorAll('[data-tur]').forEach(function (b) { b.onclick = function () { kaydet(b.dataset.tur); }; });
   $('vazgec').onclick = kapat;
   $('perde').onclick = function (e) { if (e.target === $('perde')) kapat(); };
